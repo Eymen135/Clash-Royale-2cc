@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <title>Clash Mini Royale | Online Menü Simgeli</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    html, body { height: 100%; margin: 0; padding: 0;}
+    body { background: #2e3a59; color: #fff; font-family: Arial, sans-serif;}
+    #mainMenu {
+      width: 100vw; height: 100vh; position: fixed; top:0; left:0; background: #20293a;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 5;
+    }
+    #mainMenu h1 { font-size: 42px; margin-bottom: 10px; letter-spacing: 2px;}
+    #mainMenu img { width: 90px; margin: 10px;}
+    #mainMenu button {
+      margin-top: 20px; font-size: 22px; padding: 12px 40px; border: none; border-radius: 14px;
+      background: #ffcc00; color: #20293a; font-weight: bold; cursor: pointer; box-shadow:0 5px #b59a2d;
+      transition: 0.1s;
+      margin-right: 10px;
+    }
+    #mainMenu #menuOnline { background: #0091ff; color: #fff; margin-left:10px;}
+    #mainMenu button:active { box-shadow:0 2px #b59a2d;}
+    #mainMenu .desc {margin-top:20px;font-size:20px;color:#ffcc00;}
+    #modalOnline {
+      display:none; position:fixed; z-index:9; top:0; left:0; width:100vw; height:100vh;
+      background:rgba(25,30,60,0.94); align-items:center; justify-content:center; flex-direction:column;
+    }
+    #modalContent {
+      background:#fff; color:#333; border-radius:15px; padding:30px; text-align:center; min-width:260px; box-shadow:0 2px 22px #1119;
+    }
+    #modalContent input {font-size:19px; padding:7px 11px; margin-top:10px; border-radius:7px;}
+    #modalContent button {margin:13px 7px 0 7px; font-size:18px; padding:8px 23px; border-radius:10px; border:none; background:#ffcc00;}
+    #modalContent .online-code {font-size:29px; font-weight:bold; letter-spacing:4px; color:#099;}
+    #ui { margin: 18px auto 0 auto; width: 700px; max-width: 97vw; display: flex; justify-content: center; align-items: center;}
+    #dragCard {
+      width: 60px; height: 60px; border-radius: 14px; background: #222; box-shadow: 0 4px #cc9900;
+      display: flex; justify-content: center; align-items: center; cursor: grab; position: relative; margin-right: 14px;
+      touch-action: none; border: 2px solid #ffcc00;
+    }
+    #dragCard img { width: 50px; height: 50px; }
+    #dragCard.dragging { opacity: 0.7; }
+    #energy { font-size: 21px; margin-left:15px;}
+    #arena {
+      width: 700px; max-width: 97vw; height: 350px; margin: 32px auto 0 auto;
+      border: 5px solid #ffcc00; border-radius: 20px; background: #4169e1; position: relative;
+      touch-action: none;
+    }
+    .tower { width: 55px; height: 100px; background: #444; border-radius: 8px; position: absolute; top: 120px; text-align: center; line-height: 110px; font-weight: bold; color: #ffcc00; z-index:2;}
+    #towerLeft { left: 20px;}
+    #towerRight { right: 20px;}
+    .troop, .enemy {
+      width: 36px; height: 36px; position: absolute; top: 158px; z-index: 3;
+      user-select: none; pointer-events: none;}
+    .troop img, .enemy img { width: 100%; height:100%; }
+    #info { text-align: center; margin-top: 11px; font-size: 17px;}
+    #restartBtn {display:none; font-size:21px; background:#ffcc00; color:#20293a; border:none; border-radius:10px; padding:10px 25px; margin:22px auto 0 auto; font-weight:bold; box-shadow:0 3px #b59a2d; cursor:pointer;}
+    @media (max-width: 520px) {
+      #mainMenu h1{font-size:28px;}
+      #arena{ height:220px;}
+      .tower{height:68px; width:38px;font-size:13px; line-height:62px;}
+      .troop, .enemy{width:22px;height:22px;top:100px;}
+      #dragCard {width:38px;height:38px;}
+      #dragCard img{width:30px; height:30px;}
+      #ui{ margin-top:5px;}
+    }
+  </style>
+</head>
+<body>
+  <div id="mainMenu">
+    <img src="prens.png" alt="Prens">
+    <h1>CLASH MINI ROYALE</h1>
+    <img src="kral.png" alt="Kral">
+    <div>
+      <button onclick="startGame()">TEK KÝÞÝLÝK</button>
+      <button id="menuOnline" onclick="showOnlineMenu()">ONLINE</button>
+    </div>
+    <div class="desc">
+      Prens vs Kral!<br>
+      <small>Yeniden baþlat, fake oda kodlarý, mobil uyumlu</small>
+    </div>
+  </div>
+
+  <!-- FAKE ONLINE MODAL -->
+  <div id="modalOnline">
+    <div id="modalContent">
+      <h2>ONLINE ODA</h2>
+      <div id="onlineCreate" style="margin-bottom:15px;">
+        <button onclick="showNewRoom()">? ODA KUR</button>
+        <hr>
+        <div style="margin:9px 0 4px 0;">veya</div>
+        <input type="text" id="joinCode" placeholder="Oda kodu gir">
+        <button onclick="alert('Bu özellik için gerçek sunucu altyapýsý gerekir! (Demo arayüz)')">KATIL</button>
+      </div>
+      <div id="onlineRoom" style="display:none;">
+        <div>Oda Kuruldu<br>Kodun:</div>
+        <div class="online-code" id="roomCode"></div>
+        <div style="font-size:15px; margin:14px 0 4px;">Arkadaþýn bu kodla katýlabilir (demo arayüz).</div>
+        <button onclick="hideOnlineMenu()">MENUYE DÖN</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="ui" style="display:none;">
+    <div id="dragCard" title="Sürükle ve Arenaya Býrak">
+      <img src="prens.png" alt="Prens Kartý">
+    </div>
+    <div id="energy">Enerji: 10</div>
+  </div>
+  <div id="arena" style="display:none;">
+    <div id="towerLeft" class="tower">??<br><span id="hpLeft">10</span></div>
+    <div id="towerRight" class="tower">??<br><span id="hpRight">10</span></div>
+  </div>
+  <div id="info" style="display:none;">Kartý tutup arenaya sürükleyip býrak, Prens gönder!</div>
+  <button id="restartBtn" onclick="startGame()">? Yeniden Baþla</button>
+
+  <script>
+    // ONLINE FAKE MODAL
+    function showOnlineMenu() {
+      document.getElementById('modalOnline').style.display = "flex";
+      document.getElementById('onlineCreate').style.display = "block";
+      document.getElementById('onlineRoom').style.display = "none";
+      document.body.style.overflow="hidden";
+    }
+    function hideOnlineMenu() {
+      document.getElementById('modalOnline').style.display = "none";
+      document.body.style.overflow="auto";
+    }
+    function showNewRoom() {
+      let code = '' + Math.floor(Math.random()*90000+10000);
+      document.getElementById('roomCode').textContent = code;
+      document.getElementById('onlineCreate').style.display = "none";
+      document.getElementById('onlineRoom').style.display = "block";
+    }
+    // MAIN GAME
+    const PRENS_IMG = "prens.png";
+    const KRAL_IMG = "kral.png";
+    let energy, towerLeft, towerRight, troops, enemies, running, gameOver;
+
+    function showMenu() {
+      document.getElementById('mainMenu').style.display = "flex";
+      document.getElementById('ui').style.display = "none";
+      document.getElementById('arena').style.display = "none";
+      document.getElementById('info').style.display = "none";
+      document.getElementById('restartBtn').style.display="none";
+      clearArena();
+    }
+    function startGame() {
+      energy = 10; towerLeft = 10; towerRight = 10; troops = []; enemies = [];
+      running = true; gameOver=false;
+      document.getElementById('hpLeft').textContent = towerLeft;
+      document.getElementById('hpRight').textContent = towerRight;
+      document.getElementById('energy').textContent = "Enerji: 10";
+      document.getElementById('info').textContent = "Kartý tutup arenaya sürükleyip býrak, Prens gönder!";
+      document.getElementById('mainMenu').style.display = "none";
+      document.getElementById('ui').style.display = "flex";
+      document.getElementById('arena').style.display = "block";
+      document.getElementById('info').style.display = "block";
+      document.getElementById('restartBtn').style.display="none";
+      clearArena();
+      setTimeout(loop,30);
+    }
+    function clearArena() {
+      document.querySelectorAll('.troop,.enemy').forEach(el=>el.remove());
+    }
+    function renderEnergy() { document.getElementById('energy').textContent = "Enerji: " + Math.floor(energy); }
+
+    // DRAG & DROP
+    const dragCard = document.getElementById('dragCard');
+    let dragging = false, dragOffset = {x:0,y:0};
+
+    function getArenaRect() {
+      return document.getElementById('arena').getBoundingClientRect();
+    }
+
+    dragCard.addEventListener("mousedown", function(e){
+      e.preventDefault(); dragging=true; dragCard.classList.add("dragging");
+      dragOffset.x = e.offsetX; dragOffset.y = e.offsetY;
+      document.body.style.userSelect="none";
+    });
+    document.addEventListener("mousemove", function(e){
+      if(!dragging) return;
+      dragCard.style.position="fixed";
+      dragCard.style.zIndex=10;
+      dragCard.style.left= (e.clientX - dragOffset.x)+"px";
+      dragCard.style.top=  (e.clientY - dragOffset.y)+"px";
+    });
+    document.addEventListener("mouseup", function(e){
+      if(!dragging) return;
+      const arena = getArenaRect();
+      if(e.clientX > arena.left && e.clientX < arena.right && e.clientY > arena.top && e.clientY < arena.bottom) {
+        const relX = Math.max(80, Math.min(580, e.clientX - arena.left));
+        spawnTroopAt(relX);
+      }
+      dragging=false;
+      dragCard.style.position="relative";
+      dragCard.style.left=""; dragCard.style.top="";
+      dragCard.style.zIndex="";
+      dragCard.classList.remove("dragging");
+      document.body.style.userSelect="";
+    });
+    // Mobil (Touch)
+    dragCard.addEventListener("touchstart", function(e){
+      if(e.touches.length!=1) return;
+      dragging=true; dragCard.classList.add("dragging");
+      const rect = dragCard.getBoundingClientRect();
+      dragOffset.x = e.touches[0].clientX - rect.left;
+      dragOffset.y = e.touches[0].clientY - rect.top;
+      document.body.style.userSelect="none";
+    },{passive:false});
+    document.addEventListener("touchmove", function(e){
+      if(!dragging) return;
+      if(e.touches.length!=1) return;
+      let x = e.touches[0].clientX, y = e.touches[0].clientY;
+      dragCard.style.position="fixed";
+      dragCard.style.zIndex=10;
+      dragCard.style.left=(x-dragOffset.x)+"px";
+      dragCard.style.top=(y-dragOffset.y)+"px";
+    },{passive:false});
+    document.addEventListener("touchend", function(e){
+      if(!dragging) return;
+      const arena = getArenaRect();
+      let touch = (e.changedTouches && e.changedTouches[0]) || (e.touches && e.touches[0]);
+      let tx = touch ? touch.clientX : 0, ty = touch ? touch.clientY : 0;
+      if(tx > arena.left && tx < arena.right && ty > arena.top && ty < arena.bottom) {
+        let relX = Math.max(80, Math.min(580, tx - arena.left));
+        spawnTroopAt(relX);
+      }
+      dragging=false;
+      dragCard.style.position="relative";
+      dragCard.style.left=""; dragCard.style.top="";
+      dragCard.style.zIndex="";
+      dragCard.classList.remove("dragging");
+      document.body.style.userSelect="";
+    },{passive:false});
+
+    function spawnTroopAt(posX) {
+      if (!running) return;
+      if (energy < 2) {
+        document.getElementById('info').textContent = "Yetersiz Enerji!";
+        return;
+      }
+      energy -= 2;
+      renderEnergy();
+      let id = Date.now() + Math.random();
+      let troop = {
+        id: id,
+        position: posX,
+        el: createTroopElement(id, PRENS_IMG, posX)
+      };
+      troops.push(troop);
+    }
+    function spawnEnemy() {
+      if (!running) return;
+      let id = Date.now() + Math.random();
+      let enemy = {
+        id: id,
+        position: 580,
+        el: createEnemyElement(id, KRAL_IMG, 580)
+      };
+      enemies.push(enemy);
+    }
+    function createTroopElement(id, img, pos) {
+      let el = document.createElement('div');
+      el.className = 'troop';
+      el.style.left = (pos || 80) + 'px';
+      el.innerHTML = `<img src="${img}" alt="prens">`;
+      el.id = 'troop_' + id;
+      document.getElementById('arena').appendChild(el);
+      return el;
+    }
+    function createEnemyElement(id, img, pos) {
+      let el = document.createElement('div');
+      el.className = 'enemy';
+      el.style.left = (pos || 580) + 'px';
+      el.innerHTML = `<img src="${img}" alt="kral">`;
+      el.id = 'enemy_' + id;
+      document.getElementById('arena').appendChild(el);
+      return el;
+    }
+
+    function moveUnits() {
+      let finishedTroops = [], finishedEnemies = [];
+      for (let troop of troops) {
+        troop.position += 2;
+        troop.el.style.left = troop.position + 'px';
+        if (troop.position >= 620) {
+          towerRight--; document.getElementById('hpRight').textContent = towerRight;
+          troop.el.remove(); finishedTroops.push(troop);
+          if (towerRight <= 0 && !gameOver) {
+            document.getElementById('info').textContent = "Kazandýn! Sað kule yýkýldý! ??";
+            running = false; gameOver=true; setTimeout(showRestart, 1300);
+          }
+        }
+      }
+      for (let enemy of enemies) {
+        enemy.position -= 2;
+        enemy.el.style.left = enemy.position + 'px';
+        if (enemy.position <= 20) {
+          towerLeft--; document.getElementById('hpLeft').textContent = towerLeft;
+          enemy.el.remove(); finishedEnemies.push(enemy);
+          if (towerLeft <= 0 && !gameOver) {
+            document.getElementById('info').textContent = "Kaybettin! Sol kule yýkýldý! ??";
+            running = false; gameOver=true; setTimeout(showRestart, 1300);
+          }
+        }
+      }
+      for (let troop of troops) {
+        for (let enemy of enemies) {
+          if (Math.abs(troop.position - enemy.position) < 21) {
+            troop.el.remove();
+            enemy.el.remove();
+            finishedTroops.push(troop);
+            finishedEnemies.push(enemy);
+          }
+        }
+      }
+      troops = troops.filter(t => !finishedTroops.includes(t));
+      enemies = enemies.filter(e => !finishedEnemies.includes(e));
+    }
+    function showRestart() {
+      document.getElementById('restartBtn').style.display="block";
+    }
+    function loop() {
+      if (!running) return;
+      moveUnits();
+      setTimeout(loop, 30);
+    }
+    setInterval(function() {
+      if (!running) return;
+      if (energy < 10) {
+        energy += 0.1; renderEnergy();
+      }
+    }, 100);
+    setInterval(function() {
+      if (!running) return;
+      if (Math.random() < 0.8) spawnEnemy();
+    }, 2500);
+
+    renderEnergy();
+    showMenu();
+  </script>
+</body>
+</html>
